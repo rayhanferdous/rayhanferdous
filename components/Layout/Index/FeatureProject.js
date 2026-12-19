@@ -5,6 +5,7 @@ import Link from "next/link";
 import Rectangle from "../Rectangle";
 import TechnologyCard from "./TechnologyCard";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useRef } from "react";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -16,43 +17,84 @@ function FeatureProject({
   technologies,
   live_preview,
 }) {
-  useGSAP(() => {
-    gsap.to(flipCard ? ".featureProjectTextTop" : ".featureProjectTextBottom", {
-      x: 0,
-      duration: 1.5,
-      opacity: 1,
-      ease: "power1.out",
-      scrollTrigger: {
-        trigger: flipCard
-          ? ".featureProjectTextTop"
-          : ".featureProjectTextBottom",
-        start: "top 70%",
-        end: "top 40%",
-        scrub: true,
-        markers: false,
-      },
-    });
-    gsap.to(
-      flipCard ? ".featureProjectImageTop" : ".featureProjectImageBottom",
-      {
-        x: 0,
-        duration: 1.5,
-        opacity: 1,
-        ease: "power1.out",
-        scrollTrigger: {
-          trigger: flipCard
-            ? ".featureProjectImageTop"
-            : ".featureProjectImageBottom",
-          start: "top 70%",
-          end: "top 40%",
-          scrub: true,
-          markers: false,
+  const projectRef = useRef(null);
+
+  useGSAP(
+    () => {
+      const text = projectRef.current.querySelector(
+        flipCard ? ".featureProjectTextTop" : ".featureProjectTextBottom"
+      );
+      const image = projectRef.current.querySelector(
+        flipCard ? ".featureProjectImageTop" : ".featureProjectImageBottom"
+      );
+      const media = gsap.matchMedia();
+
+      media.add(
+        {
+          isMobile: "(max-width: 767px)",
+          isDesktop: "(min-width: 768px)",
         },
-      }
-    );
-  }, []);
+        ({ conditions }) => {
+          const textOffset = conditions.isMobile
+            ? flipCard
+              ? 40
+              : -40
+            : flipCard
+            ? 800
+            : -800;
+          const imageOffset = conditions.isMobile
+            ? flipCard
+              ? -30
+              : 30
+            : flipCard
+            ? -600
+            : 400;
+
+          gsap.fromTo(
+            text,
+            { x: textOffset, opacity: 0 },
+            {
+              x: 0,
+              duration: 1.5,
+              opacity: 1,
+              ease: "power1.out",
+              scrollTrigger: {
+                trigger: text,
+                start: "top 70%",
+                end: "top 40%",
+                scrub: true,
+                markers: false,
+              },
+            }
+          );
+          gsap.fromTo(
+            image,
+            { x: imageOffset, opacity: 0 },
+            {
+              x: 0,
+              duration: 1.5,
+              opacity: 1,
+              ease: "power1.out",
+              scrollTrigger: {
+                trigger: image,
+                start: "top 70%",
+                end: "top 40%",
+                scrub: true,
+                markers: false,
+              },
+            }
+          );
+        }
+      );
+
+      return () => media.revert();
+    },
+    { scope: projectRef }
+  );
+
   return (
     <div
+      ref={projectRef}
       className={`${
         flipCard ? "lg:flex-row-reverse justify-end " : "justify-between"
       } h-625 rounded-20px p-8 md:p-60px flex items-center max-md:flex-col gap-20 bg-cardBg relative overflow-hidden`}
