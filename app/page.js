@@ -1,4 +1,7 @@
 "use client";
+import { useEffect, useState } from "react";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import gsap from "gsap";
 import Container from "@/components/Layout/Container";
 import GapContainer from "@/components/Layout/GapContainer";
 import Header from "@/components/Layout/Header";
@@ -10,7 +13,8 @@ import ProjectShowcase from "@/components/Layout/Index/ProjectShowcase";
 import NavMenuCard from "@/components/Layout/NavMenuCard";
 import Drawer from "@/components/Utils/Drawer";
 import { featureProjectData } from "@/data/FeatureProjectData";
-import { useEffect, useState } from "react";
+
+gsap.registerPlugin(ScrollTrigger);
 
 export default function Home() {
   const [isOpen, setIsOpen] = useState(false);
@@ -19,6 +23,42 @@ export default function Home() {
   useEffect(() => {
     // Set isDrawerVisible to true when the page is ready (mounted)
     setIsDrawerVisible(true);
+  }, []);
+
+  useEffect(() => {
+    let refreshFrame;
+    let isMounted = true;
+    const images = Array.from(document.images);
+
+    const refreshScrollTriggers = () => {
+      cancelAnimationFrame(refreshFrame);
+      refreshFrame = requestAnimationFrame(() => {
+        if (isMounted) ScrollTrigger.refresh();
+      });
+    };
+
+    const pendingImages = images.filter((image) => !image.complete);
+    pendingImages.forEach((image) => {
+      image.addEventListener("load", refreshScrollTriggers);
+      image.addEventListener("error", refreshScrollTriggers);
+    });
+    window.addEventListener("load", refreshScrollTriggers);
+    window.addEventListener("resize", refreshScrollTriggers);
+    window.addEventListener("orientationchange", refreshScrollTriggers);
+    document.fonts?.ready.then(refreshScrollTriggers);
+    refreshScrollTriggers();
+
+    return () => {
+      isMounted = false;
+      cancelAnimationFrame(refreshFrame);
+      pendingImages.forEach((image) => {
+        image.removeEventListener("load", refreshScrollTriggers);
+        image.removeEventListener("error", refreshScrollTriggers);
+      });
+      window.removeEventListener("load", refreshScrollTriggers);
+      window.removeEventListener("resize", refreshScrollTriggers);
+      window.removeEventListener("orientationchange", refreshScrollTriggers);
+    };
   }, []);
 
   return (

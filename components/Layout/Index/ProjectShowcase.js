@@ -4,60 +4,73 @@ import gsap from "gsap";
 import Rectangle from "../Rectangle";
 import ProjectShowcaseCard from "./ProjectShowcaseCard";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useRef } from "react";
 
 gsap.registerPlugin(ScrollTrigger);
 
 function ProjectShowcase() {
-  useGSAP(() => {
-    // Apply ScrollTrigger to each project item
-    gsap.fromTo(
-      ".project-showcase-title",
-      {
-        opacity: 0,
-        y: 50,
-      },
-      {
-        opacity: 1,
-        y: 0,
-        duration: 1.5,
-        ease: "power1.out",
-        scrollTrigger: {
-          trigger: `.project-showcase-title`,
-          start: "top 70%",
-          end: "top 40%",
-          scrub: true,
-          markers: false,
-        },
-      }
-    );
-    projectShowcaseData.forEach((_, index) => {
-      gsap.fromTo(
-        `.projectItem-${index}`,
+  const showcaseRef = useRef(null);
+
+  useGSAP(
+    () => {
+      const media = gsap.matchMedia();
+      media.add(
         {
-          opacity: 0,
-          x: index % 2 === 0 ? -500 : 500,
+          isMobile: "(max-width: 767px)",
+          isDesktop: "(min-width: 768px)",
         },
-        {
-          opacity: 1,
-          x: 0,
-          duration: 2,
-          ease: "power1.out",
-          stagger: 0.5,
-          scrollTrigger: {
-            trigger: `.projectItem-${index}`,
-            scroll: "body",
-            start: "top 70%",
-            end: "top 40%",
-            scrub: true,
-            markers: false,
-          },
+        ({ conditions }) => {
+          gsap.fromTo(
+            ".project-showcase-title",
+            { opacity: 0, y: 50 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 1.5,
+              ease: "power1.out",
+              scrollTrigger: {
+                trigger: ".project-showcase-title",
+                start: "top 70%",
+                end: "top 40%",
+                scrub: true,
+                markers: false,
+              },
+            }
+          );
+          projectShowcaseData.forEach((_, index) => {
+            const offset = conditions.isMobile ? 40 : 500;
+            gsap.fromTo(
+              `.projectItem-${index}`,
+              {
+                opacity: 0,
+                x: index % 2 === 0 ? -offset : offset,
+              },
+              {
+                opacity: 1,
+                x: 0,
+                duration: 2,
+                ease: "power1.out",
+                stagger: 0.5,
+                scrollTrigger: {
+                  trigger: `.projectItem-${index}`,
+                  start: "top 70%",
+                  end: "top 40%",
+                  scrub: true,
+                  markers: false,
+                },
+              }
+            );
+          });
         }
       );
-    });
-  }, []);
+
+      return () => media.revert();
+    },
+    { scope: showcaseRef }
+  );
 
   return (
-    <div id="projects" className="relative overflow-hidden">
+    <div ref={showcaseRef} id="projects" className="relative overflow-hidden">
       <div className="mb-12 project-showcase-title">
         <h2 className="text-projectsTitle font-bold text-4xl xl:text-[56px] mb-4">
           My Projects
