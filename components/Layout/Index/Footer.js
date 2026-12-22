@@ -3,38 +3,60 @@ import gsap from "gsap";
 import Rectangle from "../Rectangle";
 import FollowMe from "./FollowMe";
 import FooterInfoItem from "./FooterInfoItem";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useRef } from "react";
+
+gsap.registerPlugin(ScrollTrigger);
 
 function Footer() {
-  useGSAP(() => {
-    gsap.fromTo(
-      ".footer-top",
-      { opacity: 0, y: 50 },
-      {
-        opacity: 1,
-        y: 0,
-        duration: 1.5,
-        ease: "power1.out",
-        scrollTrigger: {
-          trigger: ".footer-top",
-          start: "top 80%",
-          end: "bottom 60%",
-          scrub: true,
-          markers: false,
-        },
-      }
-    );
+  const footerRef = useRef(null);
 
-    gsap.to(".footer-info-item", {
-      y: 0,
-      opacity: 1,
-      duration: 1,
-      ease: "power1.out",
-      stagger: 0.2,
-    });
-  });
+  useGSAP(
+    () => {
+      const media = gsap.matchMedia();
+      media.add(
+        {
+          isMobile: "(max-width: 767px)",
+          isDesktop: "(min-width: 768px)",
+        },
+        ({ conditions }) => {
+          const isMobile = conditions.isMobile;
+          gsap.fromTo(
+            ".footer-top",
+            { opacity: 0, y: isMobile ? 30 : 50 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: isMobile ? 0.55 : 1.5,
+              ease: "power1.out",
+              scrollTrigger: {
+                trigger: ".footer-top",
+                start: isMobile ? "top 88%" : "top 80%",
+                end: isMobile ? "top 55%" : "bottom 60%",
+                scrub: isMobile ? false : true,
+                once: isMobile,
+                invalidateOnRefresh: true,
+                markers: false,
+              },
+            }
+          );
+
+          gsap.to(".footer-info-item", {
+            y: 0,
+            opacity: 1,
+            duration: isMobile ? 0.55 : 1,
+            ease: "power1.out",
+            stagger: isMobile ? 0 : 0.2,
+          });
+        }
+      );
+      return () => media.revert();
+    },
+    { scope: footerRef }
+  );
 
   return (
-    <footer className="relative">
+    <footer ref={footerRef} className="relative">
       <div className="footer-top flex items-center flex-col mb-10 md:mb-[129px]">
         <h2 className="font-bold text-4xl md:text-4xl text-projectsTitle mb-4">
           Let’s Talk About Projects

@@ -20,25 +20,28 @@ function ProjectShowcase() {
           isDesktop: "(min-width: 768px)",
         },
         ({ conditions }) => {
+          const isMobile = conditions.isMobile;
           gsap.fromTo(
             ".project-showcase-title",
             { opacity: 0, y: 50 },
             {
               opacity: 1,
               y: 0,
-              duration: 1.5,
+              duration: isMobile ? 0.55 : 1.5,
               ease: "power1.out",
               scrollTrigger: {
                 trigger: ".project-showcase-title",
-                start: "top 70%",
-                end: "top 40%",
-                scrub: true,
+                start: isMobile ? "top 88%" : "top 70%",
+                end: isMobile ? "top 55%" : "top 40%",
+                scrub: isMobile ? false : true,
+                once: isMobile,
+                invalidateOnRefresh: true,
                 markers: false,
               },
             }
           );
           projectShowcaseData.forEach((_, index) => {
-            const offset = conditions.isMobile ? 40 : 500;
+            const offset = isMobile ? 24 : 500;
             gsap.fromTo(
               `.projectItem-${index}`,
               {
@@ -48,14 +51,15 @@ function ProjectShowcase() {
               {
                 opacity: 1,
                 x: 0,
-                duration: 2,
+                duration: isMobile ? 0.55 : 2,
                 ease: "power1.out",
-                stagger: 0.5,
                 scrollTrigger: {
                   trigger: `.projectItem-${index}`,
-                  start: "top 70%",
-                  end: "top 40%",
-                  scrub: true,
+                  start: isMobile ? "top 88%" : "top 70%",
+                  end: isMobile ? "top 55%" : "top 40%",
+                  scrub: isMobile ? false : true,
+                  once: isMobile,
+                  invalidateOnRefresh: true,
                   markers: false,
                 },
               }

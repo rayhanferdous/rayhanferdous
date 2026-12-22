@@ -35,17 +35,18 @@ function FeatureProject({
           isDesktop: "(min-width: 768px)",
         },
         ({ conditions }) => {
+          const isMobile = conditions.isMobile;
           const textOffset = conditions.isMobile
             ? flipCard
-              ? 40
-              : -40
+              ? 24
+              : -24
             : flipCard
             ? 800
             : -800;
           const imageOffset = conditions.isMobile
             ? flipCard
-              ? -30
-              : 30
+              ? -20
+              : 20
             : flipCard
             ? -600
             : 400;
@@ -55,14 +56,16 @@ function FeatureProject({
             { x: textOffset, opacity: 0 },
             {
               x: 0,
-              duration: 1.5,
+              duration: isMobile ? 0.55 : 1.5,
               opacity: 1,
               ease: "power1.out",
               scrollTrigger: {
                 trigger: text,
-                start: "top 70%",
-                end: "top 40%",
-                scrub: true,
+                start: isMobile ? "top 88%" : "top 70%",
+                end: isMobile ? "top 55%" : "top 40%",
+                scrub: isMobile ? false : true,
+                once: isMobile,
+                invalidateOnRefresh: true,
                 markers: false,
               },
             }
@@ -72,14 +75,16 @@ function FeatureProject({
             { x: imageOffset, opacity: 0 },
             {
               x: 0,
-              duration: 1.5,
+              duration: isMobile ? 0.55 : 1.5,
               opacity: 1,
               ease: "power1.out",
               scrollTrigger: {
                 trigger: image,
-                start: "top 70%",
-                end: "top 40%",
-                scrub: true,
+                start: isMobile ? "top 88%" : "top 70%",
+                end: isMobile ? "top 55%" : "top 40%",
+                scrub: isMobile ? false : true,
+                once: isMobile,
+                invalidateOnRefresh: true,
                 markers: false,
               },
             }
@@ -102,8 +107,8 @@ function FeatureProject({
       <div
         className={`flex flex-col gap-16 w-full md:w-590 ${
           flipCard
-            ? "translate-x-[800px] featureProjectTextTop"
-            : "-translate-x-[800px] featureProjectTextBottom"
+            ? "md:translate-x-[800px] featureProjectTextTop"
+            : "md:-translate-x-[800px] featureProjectTextBottom"
         }`}
       >
         <div className="flex flex-col gap-10">
@@ -142,8 +147,8 @@ function FeatureProject({
         alt="rayhan_ferdous"
         className={`${
           flipCard
-            ? "-translate-x-[600px] featureProjectImageTop"
-            : "translate-x-[400px] featureProjectImageBottom"
+            ? "md:-translate-x-[600px] featureProjectImageTop"
+            : "md:translate-x-[400px] featureProjectImageBottom"
         } rounded-20px h-530px object-cover object-top w-514px bg-cardBgSecondery`}
       />
       <Rectangle className={"-top-[10%] -left-[70%]"} />

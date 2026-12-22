@@ -29,11 +29,15 @@ export default function Home() {
     let refreshFrame;
     let isMounted = true;
     const images = Array.from(document.images);
+    let resizeObserver;
 
     const refreshScrollTriggers = () => {
       cancelAnimationFrame(refreshFrame);
       refreshFrame = requestAnimationFrame(() => {
-        if (isMounted) ScrollTrigger.refresh();
+        if (!isMounted) return;
+        requestAnimationFrame(() => {
+          if (isMounted) ScrollTrigger.refresh(true);
+        });
       });
     };
 
@@ -45,12 +49,21 @@ export default function Home() {
     window.addEventListener("load", refreshScrollTriggers);
     window.addEventListener("resize", refreshScrollTriggers);
     window.addEventListener("orientationchange", refreshScrollTriggers);
+    window.visualViewport?.addEventListener("resize", refreshScrollTriggers);
+    document.addEventListener("visibilitychange", refreshScrollTriggers);
     document.fonts?.ready.then(refreshScrollTriggers);
+
+    if ("ResizeObserver" in window) {
+      resizeObserver = new ResizeObserver(refreshScrollTriggers);
+      resizeObserver.observe(document.body);
+    }
+
     refreshScrollTriggers();
 
     return () => {
       isMounted = false;
       cancelAnimationFrame(refreshFrame);
+      resizeObserver?.disconnect();
       pendingImages.forEach((image) => {
         image.removeEventListener("load", refreshScrollTriggers);
         image.removeEventListener("error", refreshScrollTriggers);
@@ -58,6 +71,8 @@ export default function Home() {
       window.removeEventListener("load", refreshScrollTriggers);
       window.removeEventListener("resize", refreshScrollTriggers);
       window.removeEventListener("orientationchange", refreshScrollTriggers);
+      window.visualViewport?.removeEventListener("resize", refreshScrollTriggers);
+      document.removeEventListener("visibilitychange", refreshScrollTriggers);
     };
   }, []);
 
